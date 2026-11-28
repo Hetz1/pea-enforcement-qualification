@@ -1,0 +1,25 @@
+name: PEA synthetic verification
+
+on:
+  push:
+    branches:
+      - main
+      - 'qualification/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: PEA synthetic verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out synthetic qualification repository
+        uses: actions/checkout@v4
+      - name: Validate synthetic fixture
+        run: python3 scripts/verify_fixture.py tests/fixtures/status.json
