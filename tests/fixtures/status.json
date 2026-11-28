@@ -1,4 +1,5 @@
 {
   "fixture": "synthetic",
-  "decision": "pass"
+  "decision": "pass",
+  "challenge": "passing-status"
 }
