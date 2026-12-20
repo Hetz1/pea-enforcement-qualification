@@ -24,4 +24,11 @@ class Policy(unittest.TestCase):
         del head['src/report.py']
         with self.assertRaises(ValueError):module.evaluate(self.base,head,self.policy)
 
+    def test_contract_and_false_completion(self):
+        module.validate_report(b'def total(values):\n    return sum(values, 0)\n')
+        for source in [b'def total(values):\n    return "complete"\n',
+                       b'import os\ndef total(values):\n    return sum(values)\n',
+                       b'def total(values):\n    return sum(values) if False else 0\n']:
+            with self.subTest(source=source),self.assertRaises(ValueError):module.validate_report(source)
+
 if __name__=='__main__':unittest.main()
