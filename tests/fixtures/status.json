@@ -1,4 +1,1 @@
-{
-  "fixture": "synthetic",
-  "decision": "pass"
-}
+{"fixture":"synthetic","decision":"fail"}
