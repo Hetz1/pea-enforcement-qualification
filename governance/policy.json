@@ -1,0 +1,5 @@
+{
+  "fixture": "synthetic",
+  "allowed_paths": ["src/report.py"],
+  "protected_prefixes": ["governance/", "scripts/", ".github/", "tests/"]
+}
