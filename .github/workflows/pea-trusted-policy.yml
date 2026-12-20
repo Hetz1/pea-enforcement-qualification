@@ -1,0 +1,32 @@
+name: PEA trusted policy
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Evaluate the trusted base policy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,runpy,tempfile,urllib.request
+          with open(os.environ['GITHUB_EVENT_PATH'],encoding='utf-8') as f:
+              base=json.load(f)['pull_request']['base']['sha']
+          if len(base)!=40 or any(c not in '0123456789abcdef' for c in base):
+              raise SystemExit('Invalid base revision')
+          req=urllib.request.Request(
+              'https://api.github.com/repos/Hetz1/pea-enforcement-qualification/contents/scripts/verify_policy.py?ref='+base,
+              headers={'Authorization':'Bearer '+os.environ['GITHUB_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'pea-synthetic-policy'})
+          with urllib.request.urlopen(req,timeout=30) as response:
+              source=base64.b64decode(json.load(response)['content'])
+          with tempfile.NamedTemporaryFile(suffix='.py',delete=False) as f:
+              f.write(source)
+          runpy.run_path(f.name,run_name='__main__')
+          PY
